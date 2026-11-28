@@ -75,11 +75,7 @@ export const Hero = ({ onExploreTours, currentLang = 'EN' }) => {
           )}
         </h1>
 
-        <h2 className="font-heading text-lg sm:text-xl lg:text-[21px] font-medium tracking-tight text-white/95 mt-5 sm:mt-6 leading-snug rtl:font-arabic rtl:tracking-normal">
-          {currentLang === 'AR' ? 'أبعد من المعابد. إلى قلب الطبيعة.' : 'Beyond the temples. Into nature.'}
-        </h2>
-
-        <p className="text-[#C5D8C8] text-sm sm:text-base max-w-lg mt-3 sm:mt-4 leading-relaxed font-normal drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)] rtl:font-arabic">
+        <p className="text-[#C5D8C8] text-sm sm:text-base max-w-lg mt-4 sm:mt-5 leading-relaxed font-normal drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)] rtl:font-arabic">
           {currentLang === 'AR'
             ? 'أبحر في قنوات النيل العذراء، وتعرّف على أندر الطيور والبيئات الطبيعية الخفية بصحبة خبراء محليين.'
             : 'Explore the Nile, discover fascinating birds, and experience the hidden natural beauty of Aswan with expert local nature guides.'}
