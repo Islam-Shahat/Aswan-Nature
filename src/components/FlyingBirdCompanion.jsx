@@ -122,20 +122,8 @@ export const FlyingBirdCompanion = ({ currentLang = 'EN' }) => {
       state.lastScrollY = scrollY;
       state.lastTime = now;
 
-      // 1. Detect which section is currently active
-      let currentIdx = 0;
-      for (let i = 0; i < sectionIds.length; i++) {
-        const el = document.getElementById(sectionIds[i]);
-        if (el) {
-          const rect = el.getBoundingClientRect();
-          if (rect.top <= winHeight * 0.48) {
-            currentIdx = i;
-          }
-        }
-      }
-
-      // 2. Switch sides every 2 sections (mirrored for Arabic RTL)
-      const group = Math.floor(currentIdx / 2);
+      // 1. Detect active quadrant smoothly via scroll progress (Zero layout reflow!)
+      const group = Math.min(Math.floor(progress * 4), 3);
       const isArabic = currentLangRef.current === 'AR';
       const targetSide = (group % 2 === 0)
         ? (isArabic ? 'right' : 'left')
@@ -191,13 +179,24 @@ export const FlyingBirdCompanion = ({ currentLang = 'EN' }) => {
     };
     handleScrollRef.current = handleScroll;
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('resize', handleScroll);
+    let scrollScheduled = false;
+    const onScroll = () => {
+      if (!scrollScheduled) {
+        scrollScheduled = true;
+        window.requestAnimationFrame(() => {
+          handleScroll();
+          scrollScheduled = false;
+        });
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
     handleScroll();
 
     return () => {
-      window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('resize', handleScroll);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
       if (animId) cancelAnimationFrame(animId);
       if (stateRef.current.scrollTimeout) clearTimeout(stateRef.current.scrollTimeout);
     };

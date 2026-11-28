@@ -6,7 +6,12 @@ export const ScrollToTop = () => {
 
   useEffect(() => {
     if (!hash) {
-      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      // Temporarily set scrollBehavior to auto for instant, zero-jank reset to page top
+      const root = document.documentElement;
+      const prev = root.style.scrollBehavior;
+      root.style.scrollBehavior = 'auto';
+      window.scrollTo(0, 0);
+      root.style.scrollBehavior = prev;
     } else {
       const element = document.querySelector(hash);
       if (element) {

@@ -10,6 +10,7 @@ import { TourDetailModal } from './TourDetailModal';
 import { FlyingBirdCompanion } from './FlyingBirdCompanion';
 import { ScrollToTop } from './ScrollToTop';
 import { toursData } from '../data/toursData';
+import { prefetchOnIdle } from '../utils/prefetch';
 
 export const Layout = () => {
   const location = useLocation();
@@ -29,6 +30,9 @@ export const Layout = () => {
 
   // Dynamic SEO metadata sync across routes and language
   useEffect(() => {
+    // Preload subpages in the background during idle time for 0ms transitions
+    prefetchOnIdle();
+
     const isAr = currentLang === 'AR';
     document.documentElement.dir = isAr ? 'rtl' : 'ltr';
     document.documentElement.lang = isAr ? 'ar' : 'en';
@@ -134,20 +138,22 @@ export const Layout = () => {
         onToggleLang={(lang) => setCurrentLang(lang)}
       />
 
-      {/* Routed Pages Content */}
-      <main className="flex-1">
-        <Outlet
-          context={{
-            currentLang,
-            setCurrentLang,
-            handleOpenBooking,
-            handleQuickBookingSubmit,
-            setEgyptianRatesOpen,
-            setPartnersOpen,
-            setAdminOpen,
-            setDetailTourId
-          }}
-        />
+      {/* Routed Pages Content with silky smooth fade-in transition */}
+      <main className="flex-1" key={location.pathname}>
+        <div className="animate-page-enter">
+          <Outlet
+            context={{
+              currentLang,
+              setCurrentLang,
+              handleOpenBooking,
+              handleQuickBookingSubmit,
+              setEgyptianRatesOpen,
+              setPartnersOpen,
+              setAdminOpen,
+              setDetailTourId
+            }}
+          />
+        </div>
       </main>
 
       {/* Footer - Hidden on fullscreen 100vh Gallery */}

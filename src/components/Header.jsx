@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Globe, ArrowRight, Menu, X } from 'lucide-react';
+import { prefetchRoute } from '../utils/prefetch';
 
 export const Header = ({
   onBookClick,
@@ -109,6 +110,8 @@ export const Header = ({
               <Link
                 key={item.path}
                 to={item.path}
+                onMouseEnter={() => prefetchRoute(item.path)}
+                onTouchStart={() => prefetchRoute(item.path)}
                 className={`relative px-2.5 xl:px-4 py-2 rounded-full transition-all duration-300 ease-out whitespace-nowrap text-[13px] xl:text-[14.5px] ${
                   effectiveScrolled
                     ? isActive
@@ -185,6 +188,8 @@ export const Header = ({
                 <Link
                   key={item.path}
                   to={item.path}
+                  onMouseEnter={() => prefetchRoute(item.path)}
+                  onTouchStart={() => prefetchRoute(item.path)}
                   onClick={() => setMobileMenuOpen(false)}
                   className={`text-sm font-semibold px-3.5 py-2.5 rounded-xl flex items-center justify-between transition-colors ${
                     isActive
