@@ -47,16 +47,32 @@ export const Hero = ({ onExploreTours, currentLang = 'EN' }) => {
 
       {/* Hero Typography & Primary CTA Section */}
       <div className="w-[min(1240px,calc(100%-40px))] sm:w-[min(1240px,calc(100%-80px))] lg:w-[min(1240px,calc(100%-112px))] mx-auto my-auto relative z-10">
-        <h1 className="font-heading font-extrabold text-[clamp(44px,6.15vw,87px)] tracking-[-0.04em] leading-[1.04] mt-4 sm:mt-6 rtl:font-arabic rtl:text-[clamp(40px,5.5vw,70px)] rtl:leading-[1.25] rtl:tracking-tight">
-          <span className="block text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]">
-            {currentLang === 'AR' ? 'اكتشف روعة' : 'Discover the'}
-          </span>
-          <span className="block text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]">
-            {currentLang === 'AR' ? 'الطبيعة البرية في' : 'wild side of'}
-          </span>
-          <span className="block text-[#2BE019] drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)]">
-            {currentLang === 'AR' ? 'أسوان.' : 'Aswan.'}
-          </span>
+        <h1 className="font-heading font-extrabold text-[clamp(40px,5.8vw,82px)] tracking-[-0.04em] leading-[1.06] mt-4 sm:mt-6 rtl:font-arabic rtl:text-[clamp(36px,5vw,68px)] rtl:leading-[1.22] rtl:tracking-tight">
+          {currentLang === 'AR' ? (
+            <>
+              <span className="block text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]">
+                أسوان مش بس
+              </span>
+              <span className="block text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]">
+                حكاية آثار..
+              </span>
+              <span className="block text-[#2BE019] drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)]">
+                دي حكاية طبيعة.
+              </span>
+            </>
+          ) : (
+            <>
+              <span className="block text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]">
+                Aswan isn't just
+              </span>
+              <span className="block text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]">
+                about ancient history..
+              </span>
+              <span className="block text-[#2BE019] drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)]">
+                It's a story of nature.
+              </span>
+            </>
+          )}
         </h1>
 
         <h2 className="font-heading text-lg sm:text-xl lg:text-[21px] font-medium tracking-tight text-white/95 mt-5 sm:mt-6 leading-snug rtl:font-arabic rtl:tracking-normal">
