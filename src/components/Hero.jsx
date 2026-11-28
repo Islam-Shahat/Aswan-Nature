@@ -47,7 +47,7 @@ export const Hero = ({ onExploreTours, currentLang = 'EN' }) => {
 
       {/* Hero Typography & Primary CTA Section */}
       <div className="w-[min(1240px,calc(100%-40px))] sm:w-[min(1240px,calc(100%-80px))] lg:w-[min(1240px,calc(100%-112px))] mx-auto my-auto relative z-10">
-        <h1 className="font-heading font-extrabold text-[clamp(40px,5.8vw,82px)] tracking-[-0.04em] leading-[1.06] mt-4 sm:mt-6 rtl:font-arabic rtl:text-[clamp(36px,5vw,68px)] rtl:leading-[1.22] rtl:tracking-tight">
+        <h1 className="font-heading font-bold text-[clamp(30px,4.2vw,56px)] tracking-[-0.03em] leading-[1.12] mt-3 sm:mt-4 rtl:font-arabic rtl:font-semibold rtl:text-[clamp(28px,3.8vw,50px)] rtl:leading-[1.28] rtl:tracking-normal">
           {currentLang === 'AR' ? (
             <>
               <span className="block text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]">
@@ -56,7 +56,7 @@ export const Hero = ({ onExploreTours, currentLang = 'EN' }) => {
               <span className="block text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]">
                 حكاية آثار..
               </span>
-              <span className="block text-[#2BE019] drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)]">
+              <span className="block text-[#2BE019] drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)] font-bold">
                 دي حكاية طبيعة.
               </span>
             </>
@@ -68,7 +68,7 @@ export const Hero = ({ onExploreTours, currentLang = 'EN' }) => {
               <span className="block text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]">
                 about ancient history..
               </span>
-              <span className="block text-[#2BE019] drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)]">
+              <span className="block text-[#2BE019] drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)] font-extrabold">
                 It's a story of nature.
               </span>
             </>
