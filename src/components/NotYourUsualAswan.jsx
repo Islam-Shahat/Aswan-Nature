@@ -283,9 +283,9 @@ export const NotYourUsualAswan = ({ currentLang = 'EN' }) => {
                       )}
                     </div>
 
-                    {/* Visual Column (5 cols) */}
-                    <div className="lg:col-span-5 relative w-full overflow-hidden">
-                      <div className="relative aspect-[16/9] sm:aspect-[16/11] lg:aspect-[4/3.8] max-h-[170px] sm:max-h-[300px] lg:max-h-none rounded-xl sm:rounded-2xl lg:rounded-3xl overflow-hidden shadow-lg border-2 border-[#0a515b]/30 group">
+                    {/* Visual Column (5 cols) - Full Width Image Container */}
+                    <div className="lg:col-span-5 relative w-full">
+                      <div className="relative w-full aspect-[16/9] sm:aspect-[16/10] lg:aspect-[4/3.6] rounded-xl sm:rounded-2xl lg:rounded-3xl overflow-hidden shadow-lg border-2 border-[#0a515b]/30 group">
                         <img
                           src={card.image}
                           alt={card.title}
