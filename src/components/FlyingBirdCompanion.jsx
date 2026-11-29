@@ -117,7 +117,9 @@ export const FlyingBirdCompanion = ({ currentLang = 'EN' }) => {
 
     const handleScroll = () => {
       const scrollY = window.scrollY;
-      const maxScroll = Math.max(cachedDocHeight - cachedWinHeight, 1);
+      const winHeight = cachedWinHeight;
+      const winWidth = cachedWinWidth;
+      const maxScroll = Math.max(cachedDocHeight - winHeight, 1);
       const progress = Math.min(Math.max(scrollY / maxScroll, 0), 1);
 
       const state = stateRef.current;
