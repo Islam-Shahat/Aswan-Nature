@@ -81,6 +81,7 @@ export const ToursPage = () => {
   };
 
   const handleBookNow = (tourId) => {
+    setIsDetailOpen(false);
     setBookingTourId(tourId);
     setIsBookingDrawerOpen(true);
   };

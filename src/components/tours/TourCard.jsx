@@ -140,7 +140,12 @@ export const TourCard = ({
           {/* Dual Action Buttons */}
           <div className="grid grid-cols-2 gap-2.5">
             <button
-              onClick={() => onViewItinerary(tour.id)}
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                onViewItinerary(tour.id);
+              }}
               className="py-3 px-3.5 rounded-2xl border-2 border-[#CBDCCB] hover:border-[#0a515b] hover:bg-[#FAFDF8] text-[#16241B] text-xs font-extrabold transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 group/btn"
             >
               <Eye className="w-3.5 h-3.5 text-[#0a515b] group-hover/btn:scale-110 transition-transform" />
@@ -148,7 +153,12 @@ export const TourCard = ({
             </button>
 
             <button
-              onClick={() => onBookNow(tour.id)}
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                onBookNow(tour.id);
+              }}
               className="py-3 px-3.5 rounded-2xl bg-[#0a515b] hover:bg-[#073b42] text-white text-xs font-black shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 group/book"
             >
               <CalendarCheck className="w-3.5 h-3.5 text-[#4bf319] group-book/btn:scale-110 transition-transform" />

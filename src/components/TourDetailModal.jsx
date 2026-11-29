@@ -1,4 +1,5 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { X, Clock, MapPin, CheckCircle, ArrowRight, Euro } from 'lucide-react';
 import { toursData } from '../data/toursData';
 
@@ -14,8 +15,8 @@ export const TourDetailModal = ({
   const isAr = currentLang === 'AR';
   const tour = toursData[tourId] || toursData['nile-birds'];
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200 overflow-y-auto">
+  const modalContent = (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200 overflow-y-auto">
       <div className="relative w-full max-w-2xl bg-white rounded-3xl overflow-hidden shadow-2xl border border-[#E6EDE1] max-h-[92vh] flex flex-col my-auto" dir={isAr ? 'rtl' : 'ltr'}>
         {/* Close Button */}
         <button
@@ -146,4 +147,8 @@ export const TourDetailModal = ({
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined'
+    ? createPortal(modalContent, document.body)
+    : modalContent;
 };

@@ -196,7 +196,7 @@ export const EcoCampsSection = ({ isAr = false }) => {
       {/* Group Inquiry Proposal Modal */}
       {modalOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto animate-in fade-in duration-200"
+          className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto animate-in fade-in duration-200"
           onClick={() => setModalOpen(false)}
         >
           <div
