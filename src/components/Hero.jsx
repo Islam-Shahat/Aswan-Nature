@@ -2,7 +2,16 @@ import React from 'react';
 
 export const Hero = ({ onExploreTours, currentLang = 'EN' }) => {
   return (
-    <section id="hero" className="relative min-h-screen h-[100dvh] bg-[#2c281a] text-white isolate overflow-hidden flex flex-col justify-between">
+    <section
+      id="hero"
+      className="relative min-h-screen h-[100dvh] bg-[#22281e] text-white isolate overflow-hidden flex flex-col justify-between"
+      style={{
+        backgroundImage:
+          'url(data:image/webp;base64,UklGRogAAABXRUJQVlA4IHwAAAAwBQCdASogABIAPu1qrlCppaQiqAqpMB2JQBOl9DJ/QWK0/jr2KtJu5Twiv2HOpdnjgAD+xW9IHE4ho+Txf3pQTTOxiDSHgx7UMifDyPk6cVENvaxfXOSxTh3nCdGc05tR4CJViQKWS2TDRNcTPxjbF766gebEnQ7zggAA)',
+        backgroundSize: 'cover',
+        backgroundPosition: 'center'
+      }}
+    >
       {/* Background Nile Boat & Flying Birds in Aswan Image (mirrors dynamically based on language direction) */}
       <picture
         className={`absolute inset-0 w-full h-full -z-30 pointer-events-none select-none transition-transform duration-700 ease-in-out ${
@@ -16,8 +25,7 @@ export const Hero = ({ onExploreTours, currentLang = 'EN' }) => {
         />
         <source
           media="(min-width: 768px)"
-          srcSet="/assets/hero-aswan-nile.webp 1280w, /assets/hero-aswan-nile-2x.webp 2560w"
-          sizes="100vw"
+          srcSet="/assets/hero-aswan-nile.webp"
           type="image/webp"
         />
         <img
@@ -26,9 +34,9 @@ export const Hero = ({ onExploreTours, currentLang = 'EN' }) => {
           alt="Nile boat tour and flying birds in Aswan"
           fetchPriority="high"
           loading="eager"
-          decoding="async"
-          width="1280"
-          height="714"
+          decoding="sync"
+          width="1600"
+          height="892"
           style={{ objectPosition: '78% 30%' }}
         />
       </picture>
