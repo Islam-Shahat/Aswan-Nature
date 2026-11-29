@@ -179,7 +179,7 @@ export const NotYourUsualAswan = ({ currentLang = 'EN' }) => {
               <div
                 key={card.id}
                 style={{
-                  top: `calc(75px + ${idx * 12}px)`,
+                  top: `calc(clamp(96px, 11vh, 116px) + ${idx * 14}px)`,
                   zIndex: 10 + idx,
                 }}
                 className={`sticky transition-all duration-300 ${
