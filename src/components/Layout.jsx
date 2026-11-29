@@ -1,16 +1,18 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { Header } from './Header';
 import { Footer } from './Footer';
-import { BookingModal } from './BookingModal';
-import { EgyptianRatesModal } from './EgyptianRatesModal';
-import { PartnersModal } from './PartnersModal';
-import { AdminConceptModal } from './AdminConceptModal';
-import { TourDetailModal } from './TourDetailModal';
 import { FlyingBirdCompanion } from './FlyingBirdCompanion';
 import { ScrollToTop } from './ScrollToTop';
 import { toursData } from '../data/toursData';
 import { prefetchOnIdle } from '../utils/prefetch';
+
+// Lazy-load all heavy modals on demand to drastically reduce initial JS execution
+const BookingModal = lazy(() => import('./BookingModal').then(m => ({ default: m.BookingModal })));
+const EgyptianRatesModal = lazy(() => import('./EgyptianRatesModal').then(m => ({ default: m.EgyptianRatesModal })));
+const PartnersModal = lazy(() => import('./PartnersModal').then(m => ({ default: m.PartnersModal })));
+const AdminConceptModal = lazy(() => import('./AdminConceptModal').then(m => ({ default: m.AdminConceptModal })));
+const TourDetailModal = lazy(() => import('./TourDetailModal').then(m => ({ default: m.TourDetailModal })));
 
 export const Layout = () => {
   const location = useLocation();
@@ -193,43 +195,55 @@ export const Layout = () => {
         <span>{currentLang === 'AR' ? 'تحدث معنا عن الطبيعة' : "Let's talk nature"}</span>
       </a>
 
-      {/* Global Modals */}
-      <BookingModal
-        isOpen={bookingModalOpen}
-        onClose={() => setBookingModalOpen(false)}
-        initialTour={selectedTour}
-        initialDate={bookingDate}
-        initialGuests={bookingGuests}
-        isEgyptianDefault={isEgyptianBooking}
-        currentLang={currentLang}
-      />
+      {/* Global Modals — Rendered only on demand with Suspense */}
+      <Suspense fallback={null}>
+        {bookingModalOpen && (
+          <BookingModal
+            isOpen={bookingModalOpen}
+            onClose={() => setBookingModalOpen(false)}
+            initialTour={selectedTour}
+            initialDate={bookingDate}
+            initialGuests={bookingGuests}
+            isEgyptianDefault={isEgyptianBooking}
+            currentLang={currentLang}
+          />
+        )}
 
-      <EgyptianRatesModal
-        isOpen={egyptianRatesOpen}
-        onClose={() => setEgyptianRatesOpen(false)}
-        onBookNow={() => handleOpenBooking('Nile Birds Tour', true)}
-        currentLang={currentLang}
-      />
+        {egyptianRatesOpen && (
+          <EgyptianRatesModal
+            isOpen={egyptianRatesOpen}
+            onClose={() => setEgyptianRatesOpen(false)}
+            onBookNow={() => handleOpenBooking('Nile Birds Tour', true)}
+            currentLang={currentLang}
+          />
+        )}
 
-      <PartnersModal
-        isOpen={partnersOpen}
-        onClose={() => setPartnersOpen(false)}
-        currentLang={currentLang}
-      />
+        {partnersOpen && (
+          <PartnersModal
+            isOpen={partnersOpen}
+            onClose={() => setPartnersOpen(false)}
+            currentLang={currentLang}
+          />
+        )}
 
-      <AdminConceptModal
-        isOpen={adminOpen}
-        onClose={() => setAdminOpen(false)}
-        currentLang={currentLang}
-      />
+        {adminOpen && (
+          <AdminConceptModal
+            isOpen={adminOpen}
+            onClose={() => setAdminOpen(false)}
+            currentLang={currentLang}
+          />
+        )}
 
-      <TourDetailModal
-        tourId={detailTourId}
-        isOpen={detailTourId !== null}
-        onClose={() => setDetailTourId(null)}
-        onBookTour={(tourTitle) => handleOpenBooking(tourTitle)}
-        currentLang={currentLang}
-      />
+        {detailTourId !== null && (
+          <TourDetailModal
+            tourId={detailTourId}
+            isOpen={detailTourId !== null}
+            onClose={() => setDetailTourId(null)}
+            onBookTour={(tourTitle) => handleOpenBooking(tourTitle)}
+            currentLang={currentLang}
+          />
+        )}
+      </Suspense>
     </div>
   );
 };

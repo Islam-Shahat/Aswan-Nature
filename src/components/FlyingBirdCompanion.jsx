@@ -1,6 +1,28 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 
 export const FlyingBirdCompanion = ({ currentLang = 'EN' }) => {
+  const [shouldMount, setShouldMount] = useState(false);
+
+  // Defer mounting until idle and only on desktop screens to save 457KB bandwidth and CPU on mobile LCP
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (window.innerWidth < 768) return; // Completely skip on mobile for maximum performance
+
+    if ('requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(() => setShouldMount(true), { timeout: 3500 });
+      return () => window.cancelIdleCallback(id);
+    } else {
+      const timer = setTimeout(() => setShouldMount(true), 2500);
+      return () => clearTimeout(timer);
+    }
+  }, []);
+
+  if (!shouldMount) return null;
+
+  return <FlyingBirdCompanionInner currentLang={currentLang} />;
+};
+
+const FlyingBirdCompanionInner = ({ currentLang = 'EN' }) => {
   const isAr = currentLang === 'AR';
   const birdRef = useRef(null);
   const innerRef = useRef(null);
