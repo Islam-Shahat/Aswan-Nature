@@ -105,12 +105,19 @@ export const FlyingBirdCompanion = ({ currentLang = 'EN' }) => {
     };
     wakeAnimationRef.current = wakeAnimation;
 
+    let cachedDocHeight = typeof document !== 'undefined' ? document.documentElement.scrollHeight : 3000;
+    let cachedWinHeight = typeof window !== 'undefined' ? window.innerHeight : 800;
+    let cachedWinWidth = typeof window !== 'undefined' ? window.innerWidth : 1200;
+
+    const updateDimensions = () => {
+      cachedDocHeight = document.documentElement.scrollHeight;
+      cachedWinHeight = window.innerHeight;
+      cachedWinWidth = window.innerWidth;
+    };
+
     const handleScroll = () => {
       const scrollY = window.scrollY;
-      const docHeight = document.documentElement.scrollHeight;
-      const winHeight = window.innerHeight;
-      const winWidth = window.innerWidth;
-      const maxScroll = Math.max(docHeight - winHeight, 1);
+      const maxScroll = Math.max(cachedDocHeight - cachedWinHeight, 1);
       const progress = Math.min(Math.max(scrollY / maxScroll, 0), 1);
 
       const state = stateRef.current;
@@ -131,11 +138,11 @@ export const FlyingBirdCompanion = ({ currentLang = 'EN' }) => {
       state.activeSide = targetSide;
 
       // Responsive margin constants
-      const birdWidth = winWidth < 640 ? 110 : winWidth < 1024 ? 140 : 160;
-      const margin = winWidth < 640 ? 12 : winWidth < 1024 ? 24 : 36;
+      const birdWidth = cachedWinWidth < 640 ? 110 : cachedWinWidth < 1024 ? 140 : 160;
+      const margin = cachedWinWidth < 640 ? 12 : cachedWinWidth < 1024 ? 24 : 36;
 
       // 3. Compute target horizontal position (Deterministic LTR coordinate system)
-      state.targetX = targetSide === 'right' ? winWidth - birdWidth - margin : margin;
+      state.targetX = targetSide === 'right' ? cachedWinWidth - birdWidth - margin : margin;
 
       // Initial placement on mount
       if (!state.isInitialized) {
@@ -190,13 +197,18 @@ export const FlyingBirdCompanion = ({ currentLang = 'EN' }) => {
       }
     };
 
+    const onResize = () => {
+      updateDimensions();
+      onScroll();
+    };
+
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
     handleScroll();
 
     return () => {
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('resize', onResize);
       if (animId) cancelAnimationFrame(animId);
       if (stateRef.current.scrollTimeout) clearTimeout(stateRef.current.scrollTimeout);
     };
@@ -222,37 +234,40 @@ export const FlyingBirdCompanion = ({ currentLang = 'EN' }) => {
       {/* Responsive Flying Bird: scaled for mobile, tablet, and desktop */}
       <div
         ref={birdRef}
-        className="block absolute top-0 left-0 pointer-events-none sm:pointer-events-auto cursor-pointer will-change-transform group animate-bird-float"
+        className="block absolute top-0 left-0 pointer-events-none sm:pointer-events-auto cursor-pointer will-change-transform group"
         style={{
           transform: `translate3d(${stateRef.current.currentX}px, ${stateRef.current.currentY}px, 0)`,
         }}
       >
-        {/* Animated Flying Bird Image with GPU-accelerated transform */}
-        <div
-          ref={innerRef}
-          className="relative will-change-transform"
-          style={{
-            transform: `scaleX(${stateRef.current.facing}) rotate(${stateRef.current.rotation}deg)`,
-          }}
-        >
-          <img
-            src="/assets/flying-bird.webp"
-            alt="Flying bird companion"
-            className="w-20 sm:w-28 md:w-36 lg:w-44 h-auto drop-shadow-[0_8px_18px_rgba(0,0,0,0.24)] hover:scale-105 transition-transform duration-200"
-            draggable="false"
-            loading="lazy"
-            decoding="async"
-            width="176"
-            height="176"
-          />
-
-          {/* Interactive Tooltip on Hover (hidden on touch devices) */}
+        {/* Floating Bobbing Layer: 100% GPU-composited transform, zero CPU reflows */}
+        <div className="animate-bird-float">
+          {/* Animated Flying Bird Image with GPU-accelerated transform */}
           <div
-            className={`hidden sm:block opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none absolute -bottom-7 whitespace-nowrap bg-black/85 backdrop-blur-md text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-lg border border-white/10 ${
-              isAr ? 'left-2' : 'right-2'
-            }`}
+            ref={innerRef}
+            className="relative will-change-transform"
+            style={{
+              transform: `scaleX(${stateRef.current.facing}) rotate(${stateRef.current.rotation}deg)`,
+            }}
           >
-            <span>{isAr ? 'رفيق النيل الطائر 𓅃' : 'Nile Hummingbird ✦'}</span>
+            <img
+              src="/assets/flying-bird.webp"
+              alt="Flying bird companion"
+              className="w-20 sm:w-28 md:w-36 lg:w-44 h-auto drop-shadow-[0_8px_18px_rgba(0,0,0,0.24)] hover:scale-105 transition-transform duration-200"
+              draggable="false"
+              loading="lazy"
+              decoding="async"
+              width="176"
+              height="176"
+            />
+
+            {/* Interactive Tooltip on Hover (hidden on touch devices) */}
+            <div
+              className={`hidden sm:block opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none absolute -bottom-7 whitespace-nowrap bg-black/85 backdrop-blur-md text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-lg border border-white/10 ${
+                isAr ? 'left-2' : 'right-2'
+              }`}
+            >
+              <span>{isAr ? 'رفيق النيل الطائر 𓅃' : 'Nile Hummingbird ✦'}</span>
+            </div>
           </div>
         </div>
       </div>

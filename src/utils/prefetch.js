@@ -20,12 +20,20 @@ export const prefetchRoute = (path) => {
 
 export const prefetchOnIdle = () => {
   if (typeof window === 'undefined') return;
-  const runner = window.requestIdleCallback || ((cb) => setTimeout(cb, 1400));
-  runner(() => {
-    prefetchRoute('/tours');
-    prefetchRoute('/pharaohs');
-    prefetchRoute('/camps');
-    prefetchRoute('/gallery');
-    prefetchRoute('/contact');
-  });
+  // Defer subpage chunk downloads until after initial load & LCP settle (5s delay, staggered)
+  const timer = setTimeout(() => {
+    const runner = window.requestIdleCallback || ((cb) => setTimeout(cb, 500));
+    const routes = ['/tours', '/pharaohs', '/camps', '/gallery', '/contact'];
+    let idx = 0;
+    const fetchNext = () => {
+      if (idx < routes.length) {
+        runner(() => {
+          prefetchRoute(routes[idx++]);
+          setTimeout(fetchNext, 1200); // Stagger each subpage to avoid blocking main thread
+        });
+      }
+    };
+    fetchNext();
+  }, 5000);
+  return () => clearTimeout(timer);
 };
