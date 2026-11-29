@@ -291,6 +291,9 @@ export const NotYourUsualAswan = ({ currentLang = 'EN' }) => {
                           alt={card.title}
                           className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
                           loading="lazy"
+                          decoding="async"
+                          width="600"
+                          height="450"
                         />
                         {/* Clean atmospheric gradient overlay */}
                         <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent pointer-events-none" />

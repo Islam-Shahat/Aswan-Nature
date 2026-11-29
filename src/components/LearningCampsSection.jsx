@@ -20,6 +20,9 @@ export const LearningCampsSection = ({
               src="/camps-images/kids-binoculars.jpg"
               alt={currentLang === 'AR' ? 'أطفال يستكشفون الطيور بالمناظير' : 'Children birdwatching with field binoculars'}
               loading="lazy"
+              decoding="async"
+              width="600"
+              height="460"
               className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700" />
             
             <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />

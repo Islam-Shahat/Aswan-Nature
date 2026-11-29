@@ -77,6 +77,9 @@ export const Header = ({
           <img
             src="/assets/logo-official.png"
             alt="Aswan Nature Logo"
+            width="40"
+            height="40"
+            decoding="async"
             className="w-9 h-9 sm:w-10 sm:h-10 object-contain group-hover:scale-105 transition-transform drop-shadow-xs"
           />
           <span

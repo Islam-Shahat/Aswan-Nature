@@ -22,6 +22,10 @@ export const Footer = ({
               <img
                 src="/assets/logo-official.png"
                 alt="Aswan Nature Logo"
+                loading="lazy"
+                decoding="async"
+                width="40"
+                height="40"
                 className="w-10 h-10 object-contain group-hover:scale-105 transition-transform drop-shadow"
               />
               <span className="font-medium text-xl tracking-tight text-white flex items-baseline">

@@ -93,6 +93,9 @@ export const GallerySection = ({ currentLang = 'EN' }) => {
                 src={photo.src}
                 alt={photo.title}
                 loading="lazy"
+                decoding="async"
+                width="400"
+                height="300"
                 className="w-full h-full object-cover object-center"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent opacity-85" />
@@ -121,6 +124,9 @@ export const GallerySection = ({ currentLang = 'EN' }) => {
                 src={photo.src}
                 alt={photo.title}
                 loading="lazy"
+                decoding="async"
+                width="400"
+                height="300"
                 className="w-full h-full object-cover object-center group-hover:scale-110 transition-transform duration-700"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent opacity-85 group-hover:opacity-95 transition-opacity" />

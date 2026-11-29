@@ -163,6 +163,9 @@ export const ToursSection = ({
                         src={tour.image}
                         alt={tour.alt}
                         loading="lazy"
+                        decoding="async"
+                        width="480"
+                        height="300"
                         className={`w-full h-full object-cover object-center transition-transform duration-700 ${
                           isFocused ? 'scale-105' : 'group-hover:scale-105'
                         }`}
