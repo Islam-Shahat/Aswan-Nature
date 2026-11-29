@@ -1,16 +1,14 @@
-import React, { Suspense, lazy } from 'react';
+import React from 'react';
 import { useOutletContext, useNavigate } from 'react-router-dom';
 import { Hero } from '../components/Hero';
 import { QuickBooking } from '../components/QuickBooking';
 import { NotYourUsualAswan } from '../components/NotYourUsualAswan';
 import { ToursSection } from '../components/ToursSection';
-
-// Lazy-load below-the-fold sections to optimize initial JS evaluation on mobile
-const PharaohsSection = lazy(() => import('../components/PharaohsSection').then(m => ({ default: m.PharaohsSection })));
-const GallerySection = lazy(() => import('../components/GallerySection').then(m => ({ default: m.GallerySection })));
-const LearningCampsSection = lazy(() => import('../components/LearningCampsSection').then(m => ({ default: m.LearningCampsSection })));
-const ReviewsSection = lazy(() => import('../components/ReviewsSection').then(m => ({ default: m.ReviewsSection })));
-const CtaBanner = lazy(() => import('../components/CtaBanner').then(m => ({ default: m.CtaBanner })));
+import { PharaohsSection } from '../components/PharaohsSection';
+import { GallerySection } from '../components/GallerySection';
+import { LearningCampsSection } from '../components/LearningCampsSection';
+import { ReviewsSection } from '../components/ReviewsSection';
+import { CtaBanner } from '../components/CtaBanner';
 
 export const HomePage = () => {
   const {
@@ -57,36 +55,33 @@ export const HomePage = () => {
         currentLang={currentLang}
       />
 
-      {/* Below-the-fold sections deferred for sub-second initial paint */}
-      <Suspense fallback={null}>
-        {/* Signature Pharaohs Section */}
-        <PharaohsSection
-          onDiscoverClick={() => navigate('/pharaohs')}
-          currentLang={currentLang}
-        />
+      {/* Signature Pharaohs Section */}
+      <PharaohsSection
+        onDiscoverClick={() => navigate('/pharaohs')}
+        currentLang={currentLang}
+      />
 
-        {/* Photo Gallery */}
-        <GallerySection currentLang={currentLang} />
+      {/* Photo Gallery */}
+      <GallerySection currentLang={currentLang} />
 
-        {/* Learning Camps Banner */}
-        <LearningCampsSection
-          onExploreCamps={() => navigate('/camps')}
-          currentLang={currentLang}
-        />
+      {/* Learning Camps Banner */}
+      <LearningCampsSection
+        onExploreCamps={() => navigate('/camps')}
+        currentLang={currentLang}
+      />
 
-        {/* Reviews & Partners */}
-        <ReviewsSection
-          onOpenPartners={() => setPartnersOpen(true)}
-          currentLang={currentLang}
-        />
+      {/* Reviews & Partners */}
+      <ReviewsSection
+        onOpenPartners={() => setPartnersOpen(true)}
+        currentLang={currentLang}
+      />
 
-        {/* Pre-footer Call to Action */}
-        <CtaBanner
-          onBookClick={() => handleOpenBooking('General Trip')}
-          onExploreClick={() => navigate('/tours')}
-          currentLang={currentLang}
-        />
-      </Suspense>
+      {/* Pre-footer Call to Action */}
+      <CtaBanner
+        onBookClick={() => handleOpenBooking('General Trip')}
+        onExploreClick={() => navigate('/tours')}
+        currentLang={currentLang}
+      />
     </>
   );
 };

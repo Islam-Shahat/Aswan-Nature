@@ -14,8 +14,8 @@ export const Hero = ({ onExploreTours, currentLang = 'EN' }) => {
     >
       {/* Background Nile Boat & Flying Birds in Aswan Image (mirrors dynamically based on language direction) */}
       <picture
-        className={`absolute inset-0 w-full h-full -z-30 pointer-events-none select-none ${
-          currentLang === 'AR' ? 'scale-x-[-1]' : ''
+        className={`absolute inset-0 w-full h-full -z-30 pointer-events-none select-none transition-transform duration-700 ease-in-out ${
+          currentLang === 'AR' ? 'scale-x-[-1]' : 'scale-x-100'
         }`}
       >
         <source
