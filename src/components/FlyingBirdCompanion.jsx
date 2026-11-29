@@ -22,15 +22,11 @@ export const FlyingBirdCompanion = ({ currentLang = 'EN' }) => {
     currentY: 100,
     targetX: 30,
     currentX: 30,
-    facingScale: currentLang === 'AR' ? -1 : 1,
-    targetFacing: currentLang === 'AR' ? -1 : 1,
+    facing: currentLang === 'AR' ? -1 : 1, // 1 = facing right, -1 = facing left
     rotation: 4,
     targetRotation: 4,
-    startX: 30,
-    totalCrossingDist: 100,
-    smoothVelocity: 0,
     lastScrollY: 0,
-    lastTime: typeof performance !== 'undefined' ? performance.now() : Date.now(),
+    lastTime: Date.now(),
     isDiving: false,
     activeSide: currentLang === 'AR' ? 'right' : 'left',
     isInitialized: false,
@@ -47,65 +43,54 @@ export const FlyingBirdCompanion = ({ currentLang = 'EN' }) => {
         birdRef.current.style.transform = `translate3d(${state.currentX}px, ${state.currentY}px, 0)`;
       }
       if (innerRef.current) {
-        const sign = state.facingScale >= 0 ? 1 : -1;
-        const rot = state.rotation * sign;
-        innerRef.current.style.transform = `scaleX(${state.facingScale}) rotate(${rot}deg)`;
+        const rot = state.facing === 1 ? state.rotation : -state.rotation;
+        innerRef.current.style.transform = `scaleX(${state.facing}) rotate(${rot}deg)`;
       }
     };
     updateDOMRef.current = updateDOM;
 
     const tick = () => {
       const state = stateRef.current;
-      const xLerpFactor = 0.058;
-      const yLerpFactor = 0.15;
+      const xLerpFactor = 0.065;
+      const yLerpFactor = 0.18;
 
       const dx = state.targetX - state.currentX;
       state.currentX += dx * xLerpFactor;
 
-      const remainingDist = Math.abs(dx);
+      const crossingDistance = Math.abs(dx);
       let flightArc = 0;
 
-      if (remainingDist > 12) {
-        // While crossing towards opposite side, face direction of flight
-        state.targetFacing = dx > 0 ? 1 : -1;
-        
-        // Pure smooth sine wave: 0 at start, reaches peak at midpoint, returns smoothly to 0 at arrival
-        const total = Math.max(state.totalCrossingDist, 60);
-        const progress = Math.min(Math.max(1 - (remainingDist / total), 0), 1);
-        flightArc = Math.sin(progress * Math.PI) * 22;
-
+      if (crossingDistance > 35) {
+        // Actively crossing the screen: face direction of flight!
+        state.facing = dx > 0 ? 1 : -1;
+        flightArc = Math.sin((crossingDistance / Math.max(window.innerWidth * 0.5, 1)) * Math.PI) * 22;
         const bankTilt = dx > 0 ? 6 : -6;
-        state.rotation += (bankTilt + state.targetRotation - state.rotation) * 0.12;
+        state.rotation += (bankTilt + state.targetRotation - state.rotation) * 0.14;
       } else {
-        // At rest on the side: look inward towards website content
-        state.targetFacing = state.activeSide === 'right' ? -1 : 1;
-        state.rotation += (state.targetRotation - state.rotation) * 0.14;
+        // At rest on the side: look inward towards website content!
+        state.facing = state.activeSide === 'right' ? -1 : 1;
+        state.rotation += (state.targetRotation - state.rotation) * 0.16;
       }
 
-      // Smooth 3D turning animation (interpolates scaleX continuously so turning has zero snap)
-      state.facingScale += (state.targetFacing - state.facingScale) * 0.16;
-
-      const dyTarget = state.targetY - flightArc - state.currentY;
+      const dyTarget = state.targetY + flightArc - state.currentY;
       state.currentY += dyTarget * yLerpFactor;
 
-      // Direct GPU transform update
+      // Direct GPU transform update - ZERO React re-render overhead!
       updateDOM();
 
-      // Check if settled to sleep RAF
+      // Check if settled to stop running RAF continuously when idle
       const settledX = Math.abs(dx) < 0.2;
       const settledY = Math.abs(dyTarget) < 0.2;
       const settledRot = Math.abs(state.targetRotation - state.rotation) < 0.2;
-      const settledFacing = Math.abs(state.targetFacing - state.facingScale) < 0.05;
 
-      if (settledX && settledY && settledRot && settledFacing && !state.isDiving) {
+      if (settledX && settledY && settledRot && !state.isDiving) {
         state.currentX = state.targetX;
         state.currentY = state.targetY;
         state.rotation = state.targetRotation;
-        state.facingScale = state.targetFacing;
         updateDOM();
         state.isAnimating = false;
         animId = null;
-        return;
+        return; // Sleep RAF to conserve 100% CPU!
       }
 
       animId = requestAnimationFrame(tick);
@@ -145,7 +130,7 @@ export const FlyingBirdCompanion = ({ currentLang = 'EN' }) => {
       state.lastTime = now;
 
       const instantVelocity = dy / dt; // px per ms
-      state.smoothVelocity = (state.smoothVelocity !== undefined ? state.smoothVelocity : 0) * 0.75 + instantVelocity * 0.25;
+      state.smoothVelocity = (state.smoothVelocity !== undefined ? state.smoothVelocity : 0) * 0.65 + instantVelocity * 0.35;
       const velocity = state.smoothVelocity;
 
       // 1. Detect active quadrant smoothly via scroll progress (Zero layout reflow!)
@@ -160,21 +145,14 @@ export const FlyingBirdCompanion = ({ currentLang = 'EN' }) => {
       const birdWidth = cachedWinWidth < 640 ? 110 : cachedWinWidth < 1024 ? 140 : 160;
       const margin = cachedWinWidth < 640 ? 12 : cachedWinWidth < 1024 ? 24 : 36;
 
-      // 3. Compute target horizontal position
-      const newTargetX = targetSide === 'right' ? cachedWinWidth - birdWidth - margin : margin;
-      if (Math.abs(state.targetX - newTargetX) > 2) {
-        state.startX = state.currentX;
-        state.targetX = newTargetX;
-        state.totalCrossingDist = Math.max(Math.abs(newTargetX - state.currentX), 50);
-      }
+      // 3. Compute target horizontal position (Deterministic LTR coordinate system)
+      state.targetX = targetSide === 'right' ? cachedWinWidth - birdWidth - margin : margin;
 
       // Initial placement on mount
       if (!state.isInitialized) {
         state.currentX = state.targetX;
-        state.startX = state.targetX;
         state.currentY = winHeight * 0.14;
-        state.facingScale = state.activeSide === 'right' ? -1 : 1;
-        state.targetFacing = state.facingScale;
+        state.facing = state.activeSide === 'right' ? -1 : 1;
         state.isInitialized = true;
         updateDOM();
       }
@@ -188,11 +166,11 @@ export const FlyingBirdCompanion = ({ currentLang = 'EN' }) => {
       let diveRotation = 4;
 
       if (velocity > 0.12) {
-        diveOffset = Math.min(velocity * 32, 42);
+        diveOffset = Math.min(velocity * 34, 45);
         diveRotation = Math.min(8 + velocity * 12, 18);
         state.isDiving = true;
       } else if (velocity < -0.12) {
-        diveOffset = Math.max(velocity * 20, -26);
+        diveOffset = Math.max(velocity * 22, -28);
         diveRotation = Math.max(-8, velocity * 10);
         state.isDiving = true;
       } else {
@@ -208,7 +186,7 @@ export const FlyingBirdCompanion = ({ currentLang = 'EN' }) => {
         state.smoothVelocity = 0;
         state.targetRotation = 4;
         wakeAnimation();
-      }, 120);
+      }, 100);
 
       // Wake the loop on scroll
       wakeAnimation();
@@ -268,7 +246,7 @@ export const FlyingBirdCompanion = ({ currentLang = 'EN' }) => {
             ref={innerRef}
             className="relative will-change-transform"
             style={{
-              transform: `scaleX(${stateRef.current.facingScale ?? 1}) rotate(${stateRef.current.rotation}deg)`,
+              transform: `scaleX(${stateRef.current.facing}) rotate(${stateRef.current.rotation}deg)`,
             }}
           >
             <img
