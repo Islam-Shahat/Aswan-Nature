@@ -51,8 +51,8 @@ export const FlyingBirdCompanion = ({ currentLang = 'EN' }) => {
 
     const tick = () => {
       const state = stateRef.current;
-      const xLerpFactor = 0.055;
-      const yLerpFactor = 0.14;
+      const xLerpFactor = 0.065;
+      const yLerpFactor = 0.18;
 
       const dx = state.targetX - state.currentX;
       state.currentX += dx * xLerpFactor;
@@ -79,8 +79,8 @@ export const FlyingBirdCompanion = ({ currentLang = 'EN' }) => {
       updateDOM();
 
       // Check if settled to stop running RAF continuously when idle
-      const settledX = Math.abs(dx) < 0.3;
-      const settledY = Math.abs(dyTarget) < 0.3;
+      const settledX = Math.abs(dx) < 0.2;
+      const settledY = Math.abs(dyTarget) < 0.2;
       const settledRot = Math.abs(state.targetRotation - state.rotation) < 0.2;
 
       if (settledX && settledY && settledRot && !state.isDiving) {
@@ -123,13 +123,15 @@ export const FlyingBirdCompanion = ({ currentLang = 'EN' }) => {
       const progress = Math.min(Math.max(scrollY / maxScroll, 0), 1);
 
       const state = stateRef.current;
-      const now = Date.now();
-      const dt = Math.max(now - state.lastTime, 16);
+      const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+      const dt = Math.max(now - state.lastTime, 10);
       const dy = scrollY - state.lastScrollY;
-      const velocity = dy / dt; // px per ms
-
       state.lastScrollY = scrollY;
       state.lastTime = now;
+
+      const instantVelocity = dy / dt; // px per ms
+      state.smoothVelocity = (state.smoothVelocity !== undefined ? state.smoothVelocity : 0) * 0.65 + instantVelocity * 0.35;
+      const velocity = state.smoothVelocity;
 
       // 1. Detect active quadrant smoothly via scroll progress (Zero layout reflow!)
       const group = Math.min(Math.floor(progress * 4), 3);
@@ -163,14 +165,16 @@ export const FlyingBirdCompanion = ({ currentLang = 'EN' }) => {
       let diveOffset = 0;
       let diveRotation = 4;
 
-      if (velocity > 0.15) {
-        diveOffset = Math.min(velocity * 38, 50);
-        diveRotation = Math.min(8 + velocity * 14, 20);
+      if (velocity > 0.12) {
+        diveOffset = Math.min(velocity * 34, 45);
+        diveRotation = Math.min(8 + velocity * 12, 18);
         state.isDiving = true;
-      } else if (velocity < -0.15) {
-        diveOffset = Math.max(velocity * 24, -30);
-        diveRotation = Math.max(-10, velocity * 12);
+      } else if (velocity < -0.12) {
+        diveOffset = Math.max(velocity * 22, -28);
+        diveRotation = Math.max(-8, velocity * 10);
         state.isDiving = true;
+      } else {
+        state.isDiving = false;
       }
 
       state.targetY = baseProgressY + diveOffset;
@@ -179,24 +183,18 @@ export const FlyingBirdCompanion = ({ currentLang = 'EN' }) => {
       if (state.scrollTimeout) clearTimeout(state.scrollTimeout);
       state.scrollTimeout = setTimeout(() => {
         state.isDiving = false;
+        state.smoothVelocity = 0;
         state.targetRotation = 4;
         wakeAnimation();
-      }, 140);
+      }, 100);
 
       // Wake the loop on scroll
       wakeAnimation();
     };
     handleScrollRef.current = handleScroll;
 
-    let scrollScheduled = false;
     const onScroll = () => {
-      if (!scrollScheduled) {
-        scrollScheduled = true;
-        window.requestAnimationFrame(() => {
-          handleScroll();
-          scrollScheduled = false;
-        });
-      }
+      handleScroll();
     };
 
     const onResize = () => {
