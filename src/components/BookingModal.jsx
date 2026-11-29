@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X, CheckCircle, Calendar, Users, Send } from 'lucide-react';
 
 // Google Sheets Web App URL for Tour Reservations
@@ -85,8 +86,8 @@ export const BookingModal = ({
 
   const today = new Date().toISOString().split('T')[0];
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-md animate-in fade-in duration-200 overflow-y-auto">
+  const modalContent = (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-md animate-in fade-in duration-200 overflow-y-auto">
       <div className="relative w-full max-w-lg bg-white rounded-3xl p-5 sm:p-8 shadow-2xl border border-[#E6EDE1] overflow-hidden my-auto max-h-[92vh] overflow-y-auto">
         {/* Close Button */}
         <button
@@ -246,7 +247,7 @@ export const BookingModal = ({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full flex items-center justify-center gap-2 bg-[#1EAA13] hover:bg-[#18930F] disabled:opacity-60 disabled:cursor-not-allowed text-[#0A1810] font-bold py-3.5 px-6 rounded-xl shadow-md transition-all duration-200 mt-2 cursor-pointer"
+                className="w-full flex items-center justify-center gap-2 bg-[#1EAA13] hover:bg-[#18930F] disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold py-3.5 px-6 rounded-xl shadow-md transition-all duration-200 mt-2 cursor-pointer"
               >
                 <span>
                   {isSubmitting
@@ -293,4 +294,8 @@ export const BookingModal = ({
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined'
+    ? createPortal(modalContent, document.body)
+    : modalContent;
 };
