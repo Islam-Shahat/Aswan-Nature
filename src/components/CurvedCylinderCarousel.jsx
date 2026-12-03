@@ -7,6 +7,7 @@ export const CurvedCylinderCarousel = ({ photos, isAr, onPhotoClick }) => {
   const [isDragging, setIsDragging] = useState(false);
   const startXRef = useRef(0);
   const currentDragRef = useRef(0);
+  const dragRafRef = useRef(null);
   const containerRef = useRef(null);
   const lastWheelTimeRef = useRef(0);
   const wheelAccumulatorRef = useRef(0);
@@ -70,11 +71,20 @@ export const CurvedCylinderCarousel = ({ photos, isAr, onPhotoClick }) => {
     if (!isDragging) return;
     const deltaX = e.clientX - startXRef.current;
     currentDragRef.current = deltaX;
-    setDragOffset(deltaX);
+    if (dragRafRef.current === null) {
+      dragRafRef.current = requestAnimationFrame(() => {
+        dragRafRef.current = null;
+        setDragOffset(currentDragRef.current);
+      });
+    }
   };
 
   const handlePointerUp = () => {
     if (!isDragging) return;
+    if (dragRafRef.current !== null) {
+      cancelAnimationFrame(dragRafRef.current);
+      dragRafRef.current = null;
+    }
     setIsDragging(false);
     const dragDistance = currentDragRef.current;
 
@@ -178,7 +188,7 @@ export const CurvedCylinderCarousel = ({ photos, isAr, onPhotoClick }) => {
                 className={`group absolute w-[290px] h-[195px] sm:w-[420px] sm:h-[285px] lg:w-[540px] lg:h-[365px] xl:w-[620px] xl:h-[415px] rounded-2xl sm:rounded-3xl overflow-hidden bg-white will-change-transform ${
                   isDragging
                     ? 'transition-none'
-                    : 'transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]'
+                    : 'transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]'
                 } ${
                   isCenter
                     ? 'border-2 border-[#0a515b] shadow-[0_30px_70px_-12px_rgba(10,81,91,0.45)] ring-4 ring-[#0a515b]/20 cursor-pointer'
@@ -196,6 +206,7 @@ export const CurvedCylinderCarousel = ({ photos, isAr, onPhotoClick }) => {
                   src={photo.src}
                   alt={isAr ? photo.titleAr : photo.titleEn}
                   loading="lazy"
+                  decoding="async"
                   draggable={false}
                   className="w-full h-full object-cover pointer-events-none select-none transition-transform duration-700 ease-out group-hover:scale-105"
                 />

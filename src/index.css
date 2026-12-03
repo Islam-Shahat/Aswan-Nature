@@ -164,6 +164,15 @@ html {
   -webkit-overflow-scrolling: touch;
 }
 
+/* Skip offscreen layout & paint work for below-the-fold sections */
+#gallery,
+#camps,
+#reviews,
+footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

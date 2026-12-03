@@ -38,15 +38,20 @@ export const GalleryPage = () => {
 
   return (
     <div
-      style={{
-        background: 'radial-gradient(circle at 50% 50%, #167a88 0%, #0a515b 45%, #05262c 82%, #021417 100%) fixed',
-      }}
-      className={`${
+      className={`relative ${
         viewMode === '3d'
           ? 'h-screen max-h-screen overflow-hidden flex flex-col justify-between pt-26 sm:pt-28 lg:pt-[120px] pb-2 sm:pb-3'
           : 'min-h-screen pt-28 sm:pt-36 pb-24'
       }`}
     >
+      {/* Fixed GPU-composited backdrop layer (avoids background-attachment: fixed full-page repaints) */}
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 -z-10 pointer-events-none"
+        style={{
+          background: 'radial-gradient(circle at 50% 50%, #167a88 0%, #0a515b 45%, #05262c 82%, #021417 100%)',
+        }}
+      />
       {/* Elegant Nile Teal Gradient Divider Bisected by Centered Title */}
       <div className="w-full flex items-center justify-center gap-2 sm:gap-4 mb-2 sm:mb-2.5 px-4 sm:px-8 overflow-hidden shrink-0">
         <div className="flex-1 h-[1.5px] bg-gradient-to-r from-transparent via-white/40 to-white/90" />
@@ -109,6 +114,7 @@ export const GalleryPage = () => {
                   src={photo.src}
                   alt={isAr ? photo.titleAr : photo.titleEn}
                   loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />

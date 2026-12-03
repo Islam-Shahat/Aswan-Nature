@@ -33,11 +33,16 @@ export const QuickBooking = ({
     return () => observer.disconnect();
   }, []);
 
-  // Track scroll position to drive traveling border beam along the perimeter
+  // Track scroll position only when visible to drive traveling border beam along the perimeter
   useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
     let ticking = false;
+    let isVisible = false;
 
     const handleScroll = () => {
+      if (!isVisible) return;
       if (!ticking) {
         window.requestAnimationFrame(() => {
           if (containerRef.current) {
@@ -61,9 +66,20 @@ export const QuickBooking = ({
       }
     };
 
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+        if (isVisible) handleScroll();
+      },
+      { rootMargin: '120px 0px' }
+    );
+    observer.observe(el);
+
     window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', handleScroll);
+    };
   }, []);
 
   const handleSubmit = (e) => {

@@ -182,13 +182,13 @@ export const NotYourUsualAswan = ({ currentLang = 'EN' }) => {
                   top: `calc(clamp(96px, 11vh, 116px) + ${idx * 14}px)`,
                   zIndex: 10 + idx,
                 }}
-                className={`sticky transition-all duration-300 ${
+                className={`sticky will-change-transform ${
                   !isLast ? 'mb-[12vh] sm:mb-[25vh] lg:mb-[48vh]' : 'mb-0'
                 }`}
               >
                 {/* Large Card Shell with responsive padding and compact mobile height */}
                 <div
-                  className={`relative rounded-2xl sm:rounded-3xl lg:rounded-[32px] p-4 sm:p-7 lg:p-12 xl:p-14 min-h-0 sm:min-h-[480px] lg:min-h-[590px] flex flex-col justify-center backdrop-blur-xs transition-transform duration-300 overflow-hidden ${card.bgClass}`}
+                  className={`relative rounded-2xl sm:rounded-3xl lg:rounded-[32px] p-4 sm:p-7 lg:p-12 xl:p-14 min-h-0 sm:min-h-[480px] lg:min-h-[590px] flex flex-col justify-center overflow-hidden ${card.bgClass}`}
                 >
                   {/* Subtle Gradient Glow in the center of the card (#0a515b) */}
                   <div

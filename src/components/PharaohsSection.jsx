@@ -89,8 +89,8 @@ export const PharaohsSection = ({
         backgroundSize: '100% 100%, 32px 32px',
       }}
     >
-      {/* Pharaonic Architectural Top Border Ribbon (Replaces hazy feathering with crisp royal border) */}
-      <div className="absolute top-0 inset-x-0 h-10 sm:h-12 border-t-2 border-b border-[#c99a5d]/60 bg-[#e5e7e5]/75 backdrop-blur-xs flex items-center justify-center overflow-hidden pointer-events-none select-none z-20">
+      {/* Pharaonic Architectural Top Border Ribbon */}
+      <div className="absolute top-0 inset-x-0 h-10 sm:h-12 border-t-2 border-b border-[#c99a5d]/60 bg-[#e5e7e5]/90 flex items-center justify-center overflow-hidden pointer-events-none select-none z-20">
         <div className="flex items-center gap-4 sm:gap-6 text-[#c99a5d] text-xs sm:text-sm tracking-[0.3em] font-serif uppercase whitespace-nowrap">
           <span>𓋹</span>
           <span className="hidden sm:inline">𓅃 𓅂 𓅄 𓅆 𓅇 𓅈</span>
@@ -104,16 +104,22 @@ export const PharaohsSection = ({
         </div>
       </div>
 
-      {/* Decorative Golden Solar Auras */}
-      <div className="absolute top-1/4 -right-20 w-[550px] h-[550px] bg-[#c99a5d]/16 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute bottom-10 -left-20 w-[500px] h-[500px] bg-[#c99a5d]/12 rounded-full blur-[130px] pointer-events-none" />
+      {/* Decorative Golden Solar Auras (Zero-cost radial gradients instead of heavy GPU blur) */}
+      <div
+        className="absolute top-1/4 -right-20 w-[550px] h-[550px] rounded-full pointer-events-none"
+        style={{ background: 'radial-gradient(circle, rgba(201,154,93,0.16) 0%, transparent 70%)' }}
+      />
+      <div
+        className="absolute bottom-10 -left-20 w-[500px] h-[500px] rounded-full pointer-events-none"
+        style={{ background: 'radial-gradient(circle, rgba(201,154,93,0.12) 0%, transparent 70%)' }}
+      />
 
       <div className="w-full max-w-7xl mx-auto px-6 lg:px-12 relative z-10 my-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
           {/* Left Column Content - Pharaonic Narrative */}
           <div className="lg:col-span-6 max-w-xl">
             {/* Pharaonic Hieroglyphic Inscription Cartouche */}
-            <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-[#c99a5d]/60 bg-[#e5e7e5]/90 backdrop-blur-xs shadow-xs mb-5 select-none">
+            <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-[#c99a5d]/60 bg-[#e5e7e5]/95 shadow-xs mb-5 select-none">
               <span
                 className="text-xl sm:text-2xl text-[#c99a5d] leading-none"
                 style={{ fontFamily: "'Segoe UI Historic', 'Noto Sans Egyptian Hieroglyphs', serif" }}

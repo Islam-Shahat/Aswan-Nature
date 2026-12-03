@@ -80,9 +80,14 @@ export const ToursSection = ({
   // 2. Right card:  0.333 to 0.666
   // 3. Left card:   0.666 to 1.00
   useEffect(() => {
+    const sectionEl = sectionRef.current;
+    if (!sectionEl) return;
+
     let ticking = false;
+    let isVisible = false;
 
     const handleScroll = () => {
+      if (!isVisible) return;
       if (!ticking) {
         window.requestAnimationFrame(() => {
           if (sectionRef.current) {
@@ -110,9 +115,20 @@ export const ToursSection = ({
       }
     };
 
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+        if (isVisible) handleScroll();
+      },
+      { rootMargin: '150px 0px' }
+    );
+    observer.observe(sectionEl);
+
     window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', handleScroll);
+    };
   }, [centerId, rightId, leftId]);
 
   return (
@@ -150,7 +166,7 @@ export const ToursSection = ({
                       onSelectTour(tour.title);
                     }
                   }}
-                  className={`group relative bg-white rounded-3xl overflow-hidden cursor-pointer transition-all duration-400 ease-out flex flex-col justify-between ${
+                  className={`group relative bg-white rounded-3xl overflow-hidden cursor-pointer transition-[transform,opacity,border-color,box-shadow] duration-400 ease-out flex flex-col justify-between will-change-transform ${
                     isFocused
                       ? 'md:scale-[1.03] lg:scale-[1.05] z-30 border-2 border-[#0a515b] shadow-[0_25px_60px_-15px_rgba(10,81,91,0.22),0_10px_25px_rgba(0,0,0,0.06)]'
                       : 'md:scale-[0.98] z-10 md:opacity-75 hover:opacity-100 hover:scale-[1.01] md:hover:scale-[0.99] border border-[#E0E6DA] shadow-sm'
@@ -204,17 +220,19 @@ export const ToursSection = ({
                         {tour.desc}
                       </p>
 
-                      {/* Expanded Highlight Detail in Focused State */}
+                      {/* Expanded Highlight Detail in Focused State (CSS Grid row animation avoids max-height reflow) */}
                       <div
-                        className={`overflow-hidden transition-all duration-300 ease-in-out rounded-xl ${
+                        className={`grid transition-[grid-template-rows,opacity,margin] duration-300 ease-out ${
                           isFocused
-                            ? 'max-h-24 opacity-100 p-3 mb-4 bg-[#EAF2E8] border border-[#CDE0CB]'
-                            : 'max-h-0 opacity-0 p-0 mb-0 pointer-events-none'
+                            ? 'grid-rows-[1fr] opacity-100 mb-4'
+                            : 'grid-rows-[0fr] opacity-0 mb-0 pointer-events-none'
                         }`}
                       >
-                        <div className="flex items-start gap-2 text-xs font-semibold text-[#184627] leading-snug">
-                          <span className="text-[#2BE019] text-base leading-none">✦</span>
-                          <span>{tour.highlight}</span>
+                        <div className="overflow-hidden">
+                          <div className="p-3 rounded-xl bg-[#EAF2E8] border border-[#CDE0CB] flex items-start gap-2 text-xs font-semibold text-[#184627] leading-snug">
+                            <span className="text-[#2BE019] text-base leading-none">✦</span>
+                            <span>{tour.highlight}</span>
+                          </div>
                         </div>
                       </div>
 

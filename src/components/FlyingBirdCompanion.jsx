@@ -37,6 +37,10 @@ export const FlyingBirdCompanion = ({ currentLang = 'EN' }) => {
   useEffect(() => {
     let animId = null;
 
+    let cachedDocHeight = typeof document !== 'undefined' ? document.documentElement.scrollHeight : 3000;
+    let cachedWinHeight = typeof window !== 'undefined' ? window.innerHeight : 800;
+    let cachedWinWidth = typeof window !== 'undefined' ? window.innerWidth : 1200;
+
     const updateDOM = () => {
       const state = stateRef.current;
       if (birdRef.current) {
@@ -63,7 +67,7 @@ export const FlyingBirdCompanion = ({ currentLang = 'EN' }) => {
       if (crossingDistance > 35) {
         // Actively crossing the screen: face direction of flight!
         state.facing = dx > 0 ? 1 : -1;
-        flightArc = Math.sin((crossingDistance / Math.max(window.innerWidth * 0.5, 1)) * Math.PI) * 22;
+        flightArc = Math.sin((crossingDistance / Math.max(cachedWinWidth * 0.5, 1)) * Math.PI) * 22;
         const bankTilt = dx > 0 ? 6 : -6;
         state.rotation += (bankTilt + state.targetRotation - state.rotation) * 0.14;
       } else {
@@ -104,10 +108,6 @@ export const FlyingBirdCompanion = ({ currentLang = 'EN' }) => {
       }
     };
     wakeAnimationRef.current = wakeAnimation;
-
-    let cachedDocHeight = typeof document !== 'undefined' ? document.documentElement.scrollHeight : 3000;
-    let cachedWinHeight = typeof window !== 'undefined' ? window.innerHeight : 800;
-    let cachedWinWidth = typeof window !== 'undefined' ? window.innerWidth : 1200;
 
     const updateDimensions = () => {
       cachedDocHeight = document.documentElement.scrollHeight;
@@ -193,8 +193,14 @@ export const FlyingBirdCompanion = ({ currentLang = 'EN' }) => {
     };
     handleScrollRef.current = handleScroll;
 
+    let scrollRafId = null;
     const onScroll = () => {
-      handleScroll();
+      if (scrollRafId === null) {
+        scrollRafId = requestAnimationFrame(() => {
+          scrollRafId = null;
+          handleScroll();
+        });
+      }
     };
 
     const onResize = () => {
@@ -209,6 +215,7 @@ export const FlyingBirdCompanion = ({ currentLang = 'EN' }) => {
     return () => {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
+      if (scrollRafId !== null) cancelAnimationFrame(scrollRafId);
       if (animId) cancelAnimationFrame(animId);
       if (stateRef.current.scrollTimeout) clearTimeout(stateRef.current.scrollTimeout);
     };
@@ -229,7 +236,7 @@ export const FlyingBirdCompanion = ({ currentLang = 'EN' }) => {
     <div
       aria-hidden="true"
       dir="ltr"
-      className="fixed inset-0 left-0 top-0 w-full h-full pointer-events-none z-40 overflow-hidden select-none"
+      className="fixed inset-0 pointer-events-none z-40 select-none"
     >
       {/* Responsive Flying Bird: scaled for mobile, tablet, and desktop */}
       <div
@@ -252,7 +259,7 @@ export const FlyingBirdCompanion = ({ currentLang = 'EN' }) => {
             <img
               src="/assets/flying-bird.webp"
               alt="Flying bird companion"
-              className="w-20 sm:w-28 md:w-36 lg:w-44 h-auto drop-shadow-[0_8px_18px_rgba(0,0,0,0.24)] hover:scale-105 transition-transform duration-200"
+              className="w-20 sm:w-28 md:w-36 lg:w-44 h-auto hover:scale-105 transition-transform duration-200"
               draggable="false"
               loading="lazy"
               decoding="async"

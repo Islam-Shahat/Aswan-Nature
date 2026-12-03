@@ -185,9 +185,15 @@ export const PharaohsPage = () => {
         </div>
       </div>
 
-      {/* Decorative Golden Solar Auras */}
-      <div className="absolute top-20 -right-24 w-[650px] h-[650px] bg-[#c99a5d]/18 rounded-full blur-[150px] pointer-events-none" />
-      <div className="absolute top-1/2 -left-28 w-[600px] h-[600px] bg-[#c99a5d]/14 rounded-full blur-[140px] pointer-events-none" />
+      {/* Decorative Golden Solar Auras (Zero-cost radial gradients instead of heavy GPU blur) */}
+      <div
+        className="absolute top-20 -right-24 w-[650px] h-[650px] rounded-full pointer-events-none"
+        style={{ background: 'radial-gradient(circle, rgba(201,154,93,0.18) 0%, transparent 70%)' }}
+      />
+      <div
+        className="absolute top-1/2 -left-28 w-[600px] h-[600px] rounded-full pointer-events-none"
+        style={{ background: 'radial-gradient(circle, rgba(201,154,93,0.14) 0%, transparent 70%)' }}
+      />
 
       {/* Main Page Container */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 relative z-10 mt-8 sm:mt-12">

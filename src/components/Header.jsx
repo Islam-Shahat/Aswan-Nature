@@ -10,42 +10,51 @@ export const Header = ({
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
 
   const location = useLocation();
   const lastProgressRef = useRef(-1);
+  const glassLayerRef = useRef(null);
+  const solidLayerRef = useRef(null);
 
   const isHome = location.pathname === '/';
   // On all subpages, the navbar is ALWAYS clearly solid, high-contrast, and fully legible
   const effectiveScrolled = !isHome || isScrolled;
-  const effectiveProgress = isHome ? scrollProgress : 1;
 
-  // Track scroll state to smoothly transition background on home page
+  // Track scroll state to smoothly transition background on home page without React re-renders
   useEffect(() => {
-    let ticking = false;
+    let rafId = null;
+
+    const updateHeaderLayers = () => {
+      rafId = null;
+      const y = window.scrollY;
+      const progress = isHome ? Math.min(Math.max((y - 20) / 240, 0), 1) : 1;
+
+      if (Math.abs(progress - lastProgressRef.current) >= 0.01 || (progress === 0 && lastProgressRef.current !== 0) || (progress === 1 && lastProgressRef.current !== 1)) {
+        lastProgressRef.current = progress;
+        if (glassLayerRef.current) {
+          glassLayerRef.current.style.opacity = isHome ? String(1 - progress) : '0';
+        }
+        if (solidLayerRef.current) {
+          solidLayerRef.current.style.opacity = String(progress);
+        }
+        const nextScrolled = progress >= 0.45;
+        setIsScrolled((prev) => (prev !== nextScrolled ? nextScrolled : prev));
+      }
+    };
 
     const handleScroll = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          const y = window.scrollY;
-          const rawProgress = Math.min(Math.max((y - 20) / 240, 0), 1);
-          const progress = Math.round(rawProgress * 100) / 100;
-
-          if (Math.abs(progress - lastProgressRef.current) >= 0.02 || (progress === 0 && lastProgressRef.current !== 0) || (progress === 1 && lastProgressRef.current !== 1)) {
-            lastProgressRef.current = progress;
-            setScrollProgress(progress);
-            setIsScrolled(progress >= 0.45);
-          }
-          ticking = false;
-        });
-        ticking = true;
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(updateHeaderLayers);
       }
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    updateHeaderLayers();
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
+  }, [isHome]);
 
   const navItems = [
     { label: currentLang === 'AR' ? 'الرئيسية' : 'Home', path: '/' },
@@ -57,19 +66,21 @@ export const Header = ({
   ];
 
   return (
-    <header className="fixed top-2 sm:top-4 inset-x-0 z-50 px-2 sm:px-4 lg:px-6 flex justify-center pointer-events-none transition-all duration-300">
+    <header className="fixed top-2 sm:top-4 inset-x-0 z-50 px-2 sm:px-4 lg:px-6 flex justify-center pointer-events-none">
       {/* Floating Pill Island Navbar */}
       <div className="pointer-events-auto relative w-full max-w-[1620px] h-16 sm:h-[72px] px-5 sm:px-8 lg:px-10 rounded-full flex items-center justify-between">
         {/* Transparent Glass Background Layer (only on home page when not scrolled) */}
         <div
-          className="absolute inset-0 rounded-full bg-white/15 backdrop-blur-md border border-white/30 shadow-[0_4px_24px_rgba(0,0,0,0.04)] pointer-events-none transition-opacity duration-200 ease-out"
-          style={{ opacity: isHome ? 1 - effectiveProgress : 0 }}
+          ref={glassLayerRef}
+          className="absolute inset-0 rounded-full bg-white/15 backdrop-blur-md border border-white/30 shadow-[0_4px_24px_rgba(0,0,0,0.04)] pointer-events-none will-change-[opacity]"
+          style={{ opacity: isHome ? 1 : 0 }}
         />
 
         {/* Solid White High-Contrast Scrolled Background Layer */}
         <div
-          className="absolute inset-0 rounded-full bg-white/95 backdrop-blur-xl border border-[#DDE5D7] shadow-[0_10px_35px_-5px_rgba(20,40,25,0.09)] pointer-events-none transition-opacity duration-200 ease-out"
-          style={{ opacity: effectiveProgress }}
+          ref={solidLayerRef}
+          className="absolute inset-0 rounded-full bg-white/95 border border-[#DDE5D7] shadow-[0_10px_35px_-5px_rgba(20,40,25,0.09)] pointer-events-none will-change-[opacity]"
+          style={{ opacity: isHome ? 0 : 1 }}
         />
 
         {/* Brand Logo */}
